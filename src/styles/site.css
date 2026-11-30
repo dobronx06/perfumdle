@@ -541,3 +541,17 @@ html[data-btn='red'] .buy__more a:hover { background: #FBF0EF; }
 /* Notes pyramid card (test on 10 perfume pages): the image Google can show for "<perfume> notes" searches */
 .pyramid-card { margin: 0 0 1.75rem; max-width: 32rem; }
 .pyramid-card img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(26, 20, 17, 0.08); }
+
+/* Buy line under a perfume in lists (BuyLine.astro), same red as the buy card */
+.buyline { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.7rem; margin-top: 0.8rem; padding: 0.45rem 0.8rem; border-radius: 999px; background: #FBF0EF; border: 1px solid rgba(184, 50, 42, 0.3); color: var(--ink); text-decoration: none; cursor: pointer; font-size: 0.9rem; transition: border-color 0.2s, background 0.2s; }
+.buyline:hover, .buyline:focus-visible { border-color: #B8322A; background: #F7E3E1; }
+.buyline__price { color: #B8322A; font-weight: 700; }
+.buyline__price small { font-weight: 400; color: var(--ink-2); margin-right: 0.15rem; }
+.buyline__shop { color: var(--ink-2); }
+.buyline__go { color: #B8322A; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; }
+/* UK visitors (html.is-gb, Layout.astro) get the pound offer; everyone else the default one */
+html.is-gb [data-geo='row'], html:not(.is-gb) [data-geo='gb'] { display: none !important; }
+/* Narrow list columns on phones: the buy line wraps instead of widening the page */
+.buyline { max-width: 100%; }
+.buyline__shop { min-width: 0; overflow-wrap: anywhere; }
+:where(li) > div:has(> .buyline) { min-width: 0; }

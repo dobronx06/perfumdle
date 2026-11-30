@@ -11,6 +11,7 @@ import GameCta from '../components/GameCta.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Faq from '../components/Faq.astro';
 import PerfumeCard from '../components/PerfumeCard.astro';
+import BuyLine from '../components/BuyLine.astro';
 import type { Locale } from '../i18n';
 import { url, allNotes, noteName, hasNotePage, tintFor, familyLabel } from '../lib/catalog';
 import { rankedUrl, rankedCopy, picksOf, othersOf, parentOf, relatedOf, type RankedDef } from '../lib/ranked';
@@ -108,6 +109,7 @@ const jsonLd = compact([
                     {noteChips(p.slug).map((n) => <a class="tag" href={url.note(l, n)}>{noteName(n, l)}</a>)}
                     {isPublished('similar', p.slug) && <a class="tag tag--link" href={url.similar(l, p.slug)}>{fr ? 'Parfums similaires' : 'Similar perfumes'}</a>}
                   </div>
+                  <BuyLine locale={l} slug={p.slug} from="ranked" />
                 </div>
               </li>
             ))}

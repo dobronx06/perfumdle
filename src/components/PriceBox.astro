@@ -17,15 +17,20 @@ interface Props { locale: Locale; name: string; brand: string; slug: string; fro
 const { locale: l, name, brand, slug, from, image } = Astro.props;
 const fr = l === 'fr';
 const shops = shopsForPerfume(l, slug);
-const [first, ...others] = shops;
+/* UK visitors (html.is-gb, set in Layout.astro) see the first shop selling in pounds on top, since that is where
+   they can order; everyone else keeps the default order. Two copies of the box, CSS shows one. */
+const gbIdx = shops.findIndex((x) => x.offer?.currency === 'GBP');
+const variants: { geo: string; list: typeof shops }[] = gbIdx > 0
+  ? [{ geo: 'row', list: shops }, { geo: 'gb', list: [shops[gbIdx], ...shops.filter((_, i) => i !== gbIdx)] }]
+  : [{ geo: 'all', list: shops }];
 const promos = promosFor(l, shops.map((x) => x.shop.id));
 const seen = offersDate ? new Date(`${offersDate}T12:00:00Z`).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
 const link = (x: (typeof shops)[number]) => (x.offer ? goLink(x.shop, slug) : shopLink(x.shop, `${brand} ${name}`));
 const size = (x: (typeof shops)[number]) => (bottleMl(x.offer?.ml) ? ` · ${bottleMl(x.offer?.ml)} ml` : '');
 ---
 
-{first && (
-  <div class="buy">
+{shops.length > 0 && variants.map(({ geo, list: [first, ...others] }) => (
+  <div class="buy" data-geo={geo}>
     <a class="buy__card" data-go={link(first)} role="link" tabindex="0" rel="sponsored nofollow noopener" target="_blank" data-aff={first.shop.id} data-aff-perfume={slug} data-aff-from={from}>
       {image && <img class="buy__img" src={image} alt="" width="64" height="64" loading="lazy" />}
       <span class="buy__info">
@@ -59,7 +64,7 @@ const size = (x: (typeof shops)[number]) => (bottleMl(x.offer?.ml) ? ` · ${bott
       ? `Lien affilié : Perfumdle peut toucher une commission, sans surcoût pour vous.${shops.some((x) => x.offer) ? ` Prix relevé le ${seen}, il peut avoir changé.` : ' Prix et stock fixés par la boutique.'}`
       : `Affiliate link: Perfumdle may earn a commission at no extra cost to you.${shops.some((x) => x.offer) ? ` Price checked ${seen}, it may have changed.` : ' Price and stock are set by the shop.'}`}</p>
   </div>
-)}
+))}
 
 <script>
   // Promos: shown only between their start and end (the HTML is rebuilt daily, the clock decides in between)

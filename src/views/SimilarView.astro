@@ -9,6 +9,7 @@ import Footer from '../components/Footer.astro';
 import GameCta from '../components/GameCta.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Faq from '../components/Faq.astro';
+import BuyLine from '../components/BuyLine.astro';
 import type { Locale } from '../i18n';
 import {
   brandYear, yearParen,
@@ -137,6 +138,7 @@ const jsonLd = [
                   <div class="tags" style="margin-top:0.6rem">
                     {s.shared.filter(hasNotePage).slice(0, 4).map((n) => <a class="tag" href={url.note(l, n)}>{noteName(n, l)}</a>)}
                   </div>
+                  <BuyLine locale={l} slug={s.perfume.slug} from="similar" />
                 </div>
               </li>
             ))}

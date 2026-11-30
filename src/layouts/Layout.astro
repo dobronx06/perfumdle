@@ -108,6 +108,14 @@ const ld = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
          <html data-btn="red"> switches the colours in site.css and GameView; "btn" still goes to Plausible. */
       (function () {
         var v = 'red';
+        /* UK visitors: buy boxes put the shop selling in pounds first (PriceBox, BuyLine). Decided from the
+           browser's time zone or language, before the first paint. */
+        try {
+          var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (tz === 'Europe/London' || tz === 'Europe/Belfast' || /^en-GB\b/i.test(navigator.language || '')) {
+            document.documentElement.classList.add('is-gb');
+          }
+        } catch (_) { /* old browser: default order */ }
         try { localStorage.removeItem('pf_btn'); } catch (_) { /* storage blocked */ }
         document.documentElement.setAttribute('data-btn', v);
         window.pfBtn = v;
