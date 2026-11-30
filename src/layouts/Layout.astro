@@ -103,16 +103,12 @@ const ld = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <link href={fontUrl} rel="stylesheet" />
     {ld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
     <script is:inline>
-      /* A/B test of the click buttons (buy card, share button): half the visitors see them green, half red.
-         The variant is drawn once per browser, kept in localStorage, set on <html data-btn> before the first paint
-         and sent to Plausible as the "btn" property on every pageview and event. */
+      /* Click buttons (buy card, share button) are red for everyone since 2026-11-30: the green/red A/B test
+         (started 2026-11-23) ended on the user's decision after the first sale came through a red button.
+         <html data-btn="red"> switches the colours in site.css and GameView; "btn" still goes to Plausible. */
       (function () {
-        var v;
-        try { v = localStorage.getItem('pf_btn'); } catch (_) { /* storage blocked */ }
-        if (v !== 'green' && v !== 'red') {
-          v = Math.random() < 0.5 ? 'green' : 'red';
-          try { localStorage.setItem('pf_btn', v); } catch (_) { /* storage blocked */ }
-        }
+        var v = 'red';
+        try { localStorage.removeItem('pf_btn'); } catch (_) { /* storage blocked */ }
         document.documentElement.setAttribute('data-btn', v);
         window.pfBtn = v;
         window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
