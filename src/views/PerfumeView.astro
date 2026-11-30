@@ -18,6 +18,7 @@ import {
 import { breadcrumbLd, faqLd, articleLd, compact } from '../lib/seo';
 import { isPublished } from '../lib/schedule';
 import adsData from '../data/ads.json';
+import pyramidImages from '../data/pyramid-images.json';
 import { rankedLinks, rankedCopy, liveOfKind, rankedUrl } from '../lib/ranked';
 
 interface Props { p: Perfume; locale: Locale }
@@ -38,6 +39,11 @@ const lc = (s: string) => (fr ? s.toLowerCase() : s);
 const gender = GENDER_LABEL[l][p.gender];
 const decade = p.year ? decadeOf(p.year) : null;
 const hasSimilarPage = isPublished('similar', p.slug);
+/** Notes pyramid card (scripts/make_pyramid_images.py), on a test set of pages that Google showed in its Images block. */
+const pyramidImg = (pyramidImages as string[]).includes(p.slug) ? `/img/pyramid/${p.slug}-${l}.jpg` : null;
+const pyramidAlt = () => fr
+  ? `Pyramide olfactive de ${p.name} (${p.brand}) : notes de tête ${noteList(p.notes.top)}, notes de cœur ${noteList(p.notes.heart)}, notes de fond ${noteList(p.notes.base)}`
+  : `${p.name} by ${p.brand} notes pyramid: top notes ${list(p.notes.top)}, heart notes ${list(p.notes.heart)}, base notes ${list(p.notes.base)}`;
 const ad = fr && p.slug in (adsData as { pages: Record<string, unknown> }).pages && isPublished('ad', p.slug) ? `/fr/pub-parfum/${p.slug}/` : null;
 const selections = rankedLinks(l, (d) => d.kind !== 'nose' && !!rankedCopy(d.id)?.picks?.includes(p.slug)).slice(0, 8);
 const perfumerNames = (ed?.perfumer ?? '').split(/,| et | and |&/).map((s) => s.trim()).filter(Boolean);
@@ -140,6 +146,7 @@ const faqs: FaqT[] = compact([
 const jsonLd = compact([
   {
     ...articleLd({ headline: title, description, path: url.perfume(l, p.slug), lang: l, image: p.image ?? undefined, about: `${p.name} ${p.brand}` }),
+    ...(pyramidImg ? { image: [p.image, pyramidImg].filter(Boolean).map((x) => `https://perfumdle.com${x}`) } : {}),
     keywords: [p.name, p.brand, familyLabel(p.family, l), ...allNotes(p).slice(0, 8).map((n) => noteName(n, l))].join(', '),
   },
   breadcrumbLd(crumbs),
@@ -181,6 +188,11 @@ const jsonLd = compact([
         <div class="wrap">
           <p class="eyebrow">{fr ? 'Pyramide olfactive' : 'Fragrance pyramid'}</p>
           <h2 class="h2" style="margin:0.4rem 0 1.5rem">{fr ? `Les notes de ${p.name}` : `${p.name} notes`}</h2>
+          {pyramidImg && (
+            <figure class="pyramid-card">
+              <img src={pyramidImg} alt={pyramidAlt()} width="1200" height="1200" loading="lazy" decoding="async" />
+            </figure>
+          )}
           <div class="pyramid">
             {tiers.filter((t) => t.notes.length).map((t) => (
               <div class="pyramid__tier">
