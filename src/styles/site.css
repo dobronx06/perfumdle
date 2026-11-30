@@ -537,3 +537,7 @@ html[data-btn='red'] .buy__card { border-color: rgba(184, 50, 42, 0.35); box-sha
 html[data-btn='red'] .buy__card:hover, html[data-btn='red'] .buy__card:focus-visible { border-color: var(--buy-green); box-shadow: 0 12px 28px -14px rgba(184, 50, 42, 0.6); }
 html[data-btn='red'] .buy__card:hover .buy__go { background: #962620; }
 html[data-btn='red'] .buy__more a:hover { background: #FBF0EF; }
+
+/* Notes pyramid card (test on 10 perfume pages): the image Google can show for "<perfume> notes" searches */
+.pyramid-card { margin: 0 0 1.75rem; max-width: 32rem; }
+.pyramid-card img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(26, 20, 17, 0.08); }
