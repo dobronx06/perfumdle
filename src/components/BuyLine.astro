@@ -5,20 +5,19 @@
  * Plausible as "Affiliate click", and UK visitors see the pound offer when there is one.
  */
 import type { Locale } from '../i18n';
-import { shopsForPerfume, goLink, formatPrice, bottleMl } from '../lib/affiliates';
+import { shopsForPerfume, goLink, formatPrice, bottleMl, geoVariants } from '../lib/affiliates';
 import { EXT_ICON as EXT } from '../lib/icons';
 
 interface Props { locale: Locale; slug: string; from: string }
 const { locale: l, slug, from } = Astro.props;
 const fr = l === 'fr';
 const offers = shopsForPerfume(l, slug).filter((x) => x.offer);
-const gb = offers.find((x) => x.offer!.currency === 'GBP');
-const lines = offers.length === 0 ? [] : gb && gb !== offers[0] ? [{ geo: 'row', x: offers[0] }, { geo: 'gb', x: gb }] : [{ geo: 'all', x: offers[0] }];
+const lines = offers.length ? geoVariants(offers).map((v) => ({ cls: v.cls, x: v.list[0] })) : [];
 const size = (ml: number | null) => (bottleMl(ml) ? ` · ${bottleMl(ml)} ml` : '');
 ---
 
-{lines.map(({ geo, x }) => (
-  <a class="buyline" data-geo={geo} data-go={goLink(x.shop, slug)} role="link" tabindex="0" rel="sponsored nofollow noopener" target="_blank" data-aff={x.shop.id} data-aff-perfume={slug} data-aff-from={from}>
+{lines.map(({ cls, x }) => (
+  <a class={`buyline ${cls}`} data-go={goLink(x.shop, slug)} role="link" tabindex="0" rel="sponsored nofollow noopener" target="_blank" data-aff={x.shop.id} data-aff-perfume={slug} data-aff-from={from}>
     <span class="buyline__price"><small>{fr ? 'dès' : 'from'}</small> {formatPrice(x.offer!, l)}</span>
     <span class="buyline__shop">{fr ? `chez ${x.shop.name}` : `at ${x.shop.name}`}{size(x.offer!.ml)}</span>
     <span class="buyline__go">{fr ? "Voir l'offre" : 'View deal'}<Fragment set:html={EXT} /></span>

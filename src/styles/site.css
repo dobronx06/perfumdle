@@ -550,7 +550,7 @@ html[data-btn='red'] .buy__more a:hover { background: #FBF0EF; }
 .buyline__shop { color: var(--ink-2); }
 .buyline__go { color: #B8322A; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; }
 /* UK visitors (html.is-gb, Layout.astro) get the pound offer; everyone else the default one */
-html.is-gb [data-geo='row'], html:not(.is-gb) [data-geo='gb'] { display: none !important; }
+html:not(.is-gb):not(.is-eu) .geo:not(.for-def), html.is-gb .geo:not(.for-gb), html.is-eu .geo:not(.for-eu) { display: none !important; }
 /* Narrow list columns on phones: the buy line wraps instead of widening the page */
 .buyline { max-width: 100%; }
 .buyline__shop { min-width: 0; overflow-wrap: anywhere; }

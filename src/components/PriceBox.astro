@@ -9,7 +9,7 @@
  * Clicks are sent to Plausible as "Affiliate click" with the shop, the perfume and the page type.
  */
 import type { Locale } from '../i18n';
-import { shopsForPerfume, shopLink, goLink, formatPrice, offersDate, bottleMl } from '../lib/affiliates';
+import { shopsForPerfume, shopLink, goLink, formatPrice, offersDate, bottleMl, geoVariants } from '../lib/affiliates';
 import { promosFor } from '../lib/promos';
 import { EXT_ICON as EXT } from '../lib/icons';
 
@@ -17,20 +17,16 @@ interface Props { locale: Locale; name: string; brand: string; slug: string; fro
 const { locale: l, name, brand, slug, from, image } = Astro.props;
 const fr = l === 'fr';
 const shops = shopsForPerfume(l, slug);
-/* UK visitors (html.is-gb, set in Layout.astro) see the first shop selling in pounds on top, since that is where
-   they can order; everyone else keeps the default order. Two copies of the box, CSS shows one. */
-const gbIdx = shops.findIndex((x) => x.offer?.currency === 'GBP');
-const variants: { geo: string; list: typeof shops }[] = gbIdx > 0
-  ? [{ geo: 'row', list: shops }, { geo: 'gb', list: [shops[gbIdx], ...shops.filter((_, i) => i !== gbIdx)] }]
-  : [{ geo: 'all', list: shops }];
+/* UK and euro-zone visitors (Layout.astro) see the shop in their currency on top: one copy of the box per order, CSS shows one. */
+const variants = geoVariants(shops);
 const promos = promosFor(l, shops.map((x) => x.shop.id));
 const seen = offersDate ? new Date(`${offersDate}T12:00:00Z`).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
 const link = (x: (typeof shops)[number]) => (x.offer ? goLink(x.shop, slug) : shopLink(x.shop, `${brand} ${name}`));
 const size = (x: (typeof shops)[number]) => (bottleMl(x.offer?.ml) ? ` · ${bottleMl(x.offer?.ml)} ml` : '');
 ---
 
-{shops.length > 0 && variants.map(({ geo, list: [first, ...others] }) => (
-  <div class="buy" data-geo={geo}>
+{shops.length > 0 && variants.map(({ cls, list: [first, ...others] }) => (
+  <div class={`buy ${cls}`}>
     <a class="buy__card" data-go={link(first)} role="link" tabindex="0" rel="sponsored nofollow noopener" target="_blank" data-aff={first.shop.id} data-aff-perfume={slug} data-aff-from={from}>
       {image && <img class="buy__img" src={image} alt="" width="64" height="64" loading="lazy" />}
       <span class="buy__info">

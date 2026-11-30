@@ -63,3 +63,22 @@ export function shopLink(s: Shop, query: string): string {
 export function formatPrice(o: Offer, l: Locale): string {
   return new Intl.NumberFormat(l === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: o.currency }).format(o.price);
 }
+
+/**
+ * Visitor-currency variants of a shop list. UK visitors (html.is-gb) get the first shop selling in pounds on top,
+ * euro-zone visitors (html.is-eu) the first selling in euros; everyone else the default order. Returns one
+ * entry per distinct order, each with the CSS classes of the audiences it serves (site.css shows one).
+ */
+export function geoVariants<T extends { offer?: Offer }>(list: T[]): { cls: string; list: T[] }[] {
+  const pick = (cur: string) => {
+    const i = list.findIndex((x) => x.offer?.currency === cur);
+    return i > 0 ? [list[i], ...list.filter((_, j) => j !== i)] : null;
+  };
+  const gb = pick('GBP');
+  const eu = pick('EUR');
+  if (!gb && !eu) return [{ cls: '', list }];
+  const out = [{ cls: `geo for-def${gb ? '' : ' for-gb'}${eu ? '' : ' for-eu'}`, list }];
+  if (gb) out.push({ cls: 'geo for-gb', list: gb });
+  if (eu) out.push({ cls: 'geo for-eu', list: eu });
+  return out;
+}
