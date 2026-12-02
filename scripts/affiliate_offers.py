@@ -9,7 +9,7 @@ or from ~/.config/perfumdle/affiliate.env (CJ_TOKEN=...). It is never printed.
 
 Usage: python3 scripts/affiliate_offers.py
 """
-import csv, gzip, io, json, os, re, sys, time, unicodedata, datetime, pathlib, urllib.request, urllib.error, urllib.parse
+import csv, gzip, html, io, json, os, re, sys, time, unicodedata, datetime, pathlib, urllib.request, urllib.error, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CJ_CID = '8110171'      # CJ company (publisher) ID
@@ -93,10 +93,10 @@ def cj_products(tok, advertiser):
 
 
 
-def awin_products(key, feed):
+def awin_products(key, feed, lang='en'):
     """The shop's Awin product feed, in the same shape as CJ products. The key is in the URL: never print it."""
-    cols = 'aw_deep_link,product_name,brand_name,search_price,currency,in_stock'
-    url = (f'https://productdata.awin.com/datafeed/download/apikey/{key}/fid/{feed}/format/csv/language/en/delimiter/%2C'
+    cols = 'aw_deep_link,product_name,brand_name,search_price,currency,in_stock,merchant_category'
+    url = (f'https://productdata.awin.com/datafeed/download/apikey/{key}/fid/{feed}/format/csv/language/{lang}/delimiter/%2C'
            f'/compression/gzip/columns/{urllib.parse.quote(cols, safe="")}/')
     for attempt in range(3):
         try:
@@ -113,7 +113,7 @@ def awin_products(key, feed):
     for r in csv.DictReader(io.StringIO(text)):
         if not r.get('search_price') or not r.get('currency'):
             continue
-        out.append({'title': r['product_name'], 'brand': r['brand_name'], 'link': None,
+        out.append({'title': r['product_name'], 'brand': html.unescape(r['brand_name'] or ''), 'link': None, 'category': r.get('merchant_category') or '',
                     'price': {'amount': r['search_price'], 'currency': r['currency']},
                     'availability': 'in stock' if (r.get('in_stock') or '').lower() in ('1', 'yes', 'true') else 'out of stock',
                     'linkCode': {'clickUrl': r['aw_deep_link']}})
@@ -184,7 +184,30 @@ def parse_generic(p):
     return {'name': name, 'brand': brand, 'conc': f' {conc} ' if conc else None, 'gender': GENDER.get(g.group(1)) if g else None}
 
 
-PARSERS = {'fragranceshop': parse, 'generic': parse_generic}
+# Perfumeria Comas (FR): "Phantom", "Angel Flacon Eco-Source Recharge 100 ml". The name carries neither the
+# concentration nor the gender: both come from the shop category ("Parfums > Parfums Pour Homme > Eau de Toilette Homme").
+# Only fragrance categories count; refills, body lines, kids, sets and samples never match.
+COMAS_SKIP = re.compile(r'(?i)recharge|refill|recarga|ligne corporelle|enfants|coffret|miniature|\\bset\\b|échantillon|deodorant|déodorant|lait|gel douche|body')
+
+
+def parse_comas(p):
+    cat, title = p.get('category') or '', p['title'].strip()
+    if not cat.lower().startswith('parfums') or COMAS_SKIP.search(cat + ' ' + title):
+        return None
+    brand = norm(p.get('brand') or '')
+    if not brand:
+        return None
+    c = norm(cat + ' ' + title)
+    conc = 'eau de parfum' if 'eau de parfum' in c or ' edp ' in f' {c} ' else 'eau de toilette' if 'eau de toilette' in c or ' edt ' in f' {c} ' else 'parfum' if 'extrait' in c or c.endswith(' parfum') else ''
+    g = 'women' if 'femme' in c else 'men' if 'homme' in c else 'unisex' if 'unisex' in c else None
+    name = norm(SIZE.sub(' ', title))
+    name = ' '.join(NOISE.sub(' ', CONC.sub(' ', name)).split())
+    if not name:
+        return None
+    return {'name': name, 'brand': brand, 'conc': f' {conc} ' if conc else None, 'gender': g}
+
+
+PARSERS = {'fragranceshop': parse, 'generic': parse_generic, 'comas': parse_comas}
 
 
 def brand_words(b):
@@ -294,7 +317,7 @@ def main():
             # One shop's feed failing must not lose the other shops' prices: keep its last offers.
             try:
                 if s['network'] == 'awin':
-                    products = awin_products(token('AWIN_FEED_KEY'), s['awin_feed'])
+                    products = awin_products(token('AWIN_FEED_KEY'), s['awin_feed'], s.get('feed_lang', 'en'))
                 else:
                     tok = tok or token()
                     products = cj_products(tok, s['cj_advertiser'])

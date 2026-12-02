@@ -64,6 +64,21 @@
       "parser": "exact",
       "brand": "Al Jazeera Perfumes",
       "home": "https://europe.aljazeeraperfumes.com/"
+    },
+    {
+      "id": "comas",
+      "name": "Perfumería Comas",
+      "locales": [
+        "fr",
+        "en"
+      ],
+      "network": "awin",
+      "awin_advertiser": "105475",
+      "awin_feed": "97867",
+      "feed_lang": "fr",
+      "catalog": true,
+      "parser": "comas",
+      "home": "https://perfumeriacomas.com/fr/"
     }
   ]
 }
