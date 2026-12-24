@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "shops": {
   "fragranceshop": {
    "guerlain-shalimar": {
@@ -6287,6 +6287,13 @@
     "title": "Azzaro Chrome 100ml Eau de Toilette",
     "url": "https://www.awin1.com/pclick.php?p=46248178038&a=3135609&m=124166"
    },
+   "jo-malone-lime-basil-mandarin": {
+    "price": 87.95,
+    "currency": "GBP",
+    "ml": 100,
+    "title": "Jo Malone Lime Basil & Mandarin 100ml Eau de Cologne",
+    "url": "https://www.awin1.com/pclick.php?p=44716548404&a=3135609&m=124166"
+   },
    "dolce-gabbana-light-blue": {
     "price": 46.95,
     "currency": "GBP",
@@ -6356,6 +6363,13 @@
     "ml": 125,
     "title": "Issey Miyake L'Eau D'Issey Pour Homme 125ml Eau de Toilette",
     "url": "https://www.awin1.com/pclick.php?p=46554958339&a=3135609&m=124166"
+   },
+   "giorgio-armani-si-passione": {
+    "price": 75.95,
+    "currency": "GBP",
+    "ml": 100,
+    "title": "Giorgio Armani Si Passione 100ml Eau de Parfum",
+    "url": "https://www.awin1.com/pclick.php?p=47275139003&a=3135609&m=124166"
    },
    "carolina-herrera-good-girl": {
     "price": 52.95,
@@ -7337,6 +7351,13 @@
     "title": "Valentino Uomo Born in Roma Yellow Dream 100ml Eau de Toilette",
     "url": "https://www.awin1.com/pclick.php?p=44089042322&a=3135609&m=124166"
    },
+   "valentino-donna-born-in-roma-yellow-dream": {
+    "price": 74.95,
+    "currency": "GBP",
+    "ml": 100,
+    "title": "Valentino Donna Born In Roma Yellow Dream 100ml Eau de Parfum",
+    "url": "https://www.awin1.com/pclick.php?p=46746917544&a=3135609&m=124166"
+   },
    "lancome-o-d-azur": {
     "price": 33.95,
     "currency": "GBP",
@@ -8070,11 +8091,11 @@
     "url": "https://www.awin1.com/pclick.php?p=39179011043&a=3135609&m=105475"
    },
    "lancome-idole": {
-    "price": 49.9,
+    "price": 69.9,
     "currency": "EUR",
     "ml": null,
     "title": "Idole",
-    "url": "https://www.awin1.com/pclick.php?p=47216683646&a=3135609&m=105475"
+    "url": "https://www.awin1.com/pclick.php?p=39179010026&a=3135609&m=105475"
    },
    "escentric-molecules-molecule-01": {
     "price": 150.0,
@@ -8425,6 +8446,13 @@
     "ml": null,
     "title": "Luna Rossa Ocean",
     "url": "https://www.awin1.com/pclick.php?p=39179014268&a=3135609&m=105475"
+   },
+   "givenchy-gentleman-reserve-privee": {
+    "price": 57.95,
+    "currency": "EUR",
+    "ml": null,
+    "title": "Gentleman Réserve Privée",
+    "url": "https://www.awin1.com/pclick.php?p=47280953717&a=3135609&m=105475"
    },
    "creed-viking": {
     "price": 295.0,
